@@ -4,7 +4,7 @@ function state = getJobStateFcn(cluster, job, state)
 % Set your cluster's PluginScriptsLocation to the parent folder of this
 % function to run it when you query the state of a job.
 
-% Copyright 2019-2023 The MathWorks, Inc.
+% Copyright 2019-2026 The MathWorks, Inc.
 
 % Store the current filename for the errors, warnings and dctSchedulerMessages
 currFilename = mfilename;
@@ -49,7 +49,7 @@ end
 % later.
 if ~isprop(cluster.AdditionalProperties, 'S3Bucket')
     error('parallelexamples:GenericAWSBatch:MissingAdditionalProperties', ...
-        'Required field %s is missing from AdditionalProperties.', 'S3Bucket');
+        'AdditionalProperties.%s must be set.', 'S3Bucket');
 end
 s3Bucket = cluster.AdditionalProperties.S3Bucket;
 if ~ischar(s3Bucket) && ~isStringScalar(s3Bucket)

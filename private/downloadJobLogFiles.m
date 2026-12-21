@@ -5,7 +5,7 @@ function downloadJobLogFiles(job, taskIDs, logStreams)
 %   specified in TASKIDs are downloaded from the log streams specified in
 %   LOGSTREAMS to the JobStorageLocation.
 
-%   Copyright 2019-2023 The MathWorks, Inc.
+%   Copyright 2019-2026 The MathWorks, Inc.
 
 validateattributes(job, {'parallel.job.CJSIndependentJob'}, {'scalar'}, ...
     'downloadJobLogFiles', 'job');
@@ -54,9 +54,9 @@ end
 closer = onCleanup(@() fclose(fileID));
 
 % Obtain the log from AWS
-cmd = sprintf('aws logs get-log-events --no-cli-pager --output json --log-group-name %s --log-stream-name %s', ...
+[exitCode, out] = runAwsCommand( ...
+    'logs get-log-events --log-group-name %s --log-stream-name %s', ...
     logGroup, logStream);
-[exitCode, out] = system(cmd);
 if exitCode ~= 0
     error('parallelexamples:GenericAWSBatch:GetCloudWatchLogFailed', ...
         'Failed to get log stream ''%s'' in log group ''%s'' from AWS Cloud Watch logs.\n%s', ...

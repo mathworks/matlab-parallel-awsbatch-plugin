@@ -4,7 +4,7 @@ function s3copyfile(source, destination)
 %   DESTINATION. SOURCE and DESTINATION may be an absolute pathname or an
 %   S3 URI such as s3://bucketName/keyName.
 
-%   Copyright 2019-2023 The MathWorks, Inc.
+%   Copyright 2019-2026 The MathWorks, Inc.
 
 narginchk(2, 2);
 validateattributes(source, {'string', 'char'}, {'scalartext'}, ...
@@ -24,9 +24,7 @@ end
 
 function iCopyUsingCLI(source, destination)
 
-cmd = sprintf('aws s3 cp --no-cli-pager "%s" "%s"', ...
-    source, destination);
-[exitCode, out] = system(cmd);
+[exitCode, out] = runAwsCommand('s3 cp "%s" "%s"', source, destination);
 if exitCode ~= 0
     error('parallelexamples:GenericAWSBatch:CopyFileFailed', ...
         'Failed to copy ''%s'' to ''%s''.\n%s', ...

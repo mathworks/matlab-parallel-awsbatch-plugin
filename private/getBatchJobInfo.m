@@ -22,7 +22,7 @@ function outputTable = getBatchJobInfo(job)
 %   tasks that do not have a SchedulerID set, as it is assumed that these
 %   tasks have not been submitted to AWS Batch.
 
-%   Copyright 2019-2023 The MathWorks, Inc.
+%   Copyright 2019-2026 The MathWorks, Inc.
 
 narginchk(1, 1);
 validateattributes(job, {'parallel.job.CJSIndependentJob'}, {'scalar'}, ...
@@ -38,18 +38,7 @@ tasksWithSchedulerIDs = tasks(schedulerIDExists);
 schedulerIDs = schedulerIDs(schedulerIDExists);
 
 % Get information from AWS Batch
-cmd = sprintf('aws batch describe-jobs --no-cli-pager --output json --jobs %s', strjoin(schedulerIDs));
-[exitCode, out] = system(cmd);
-if exitCode ~= 0
-    error('parallelexamples:GenericAWSBatch:GetJobInfoFailed', ...
-        'Failed to get AWS Batch job information.\n%s', out);
-end
-jobInfo = jsondecode(out);
-outputSchedulerIDs = {jobInfo.jobs.jobId}.';
-statuses = {jobInfo.jobs.status}.';
-logStreamNames = cellfun(@(container) container.logStreamName, {jobInfo.jobs.container}, ...
-    'UniformOutput', false, ...
-    'ErrorHandler', @(varargin) '').';
+[outputSchedulerIDs, statuses, logStreamNames] = iDescribeJobs(schedulerIDs);
 
 % Determine which SchedulerIDs AWS did not return information on.
 missingSchedulerIDs = setdiff(schedulerIDs, outputSchedulerIDs, 'rows');
@@ -78,7 +67,7 @@ if ~isempty(missingChildJobIDs)
     
     parentJobIDs = split(missingChildJobIDs, ':');
     parentJobIDs = unique(parentJobIDs(:, 1));
-    [outputParentIDs, parentStatuses] = parallel.internal.supportpackages.awsbatch.getBatchJobInfo(parentJobIDs);
+    [outputParentIDs, parentStatuses] = iDescribeJobs(parentJobIDs);
     
     for ii = 1:numel(outputParentIDs)
         isChildJobOfParentID = startsWith(missingChildJobIDs, outputParentIDs(ii));
@@ -104,4 +93,32 @@ outputTable = join(taskIDtoSchedulerIDTable, outputTable);
 % Remove SchedulerID from the output table.
 outputTable = removevars(outputTable, {'SchedulerID'});
 
+end
+
+function [outputSchedulerIDs, statuses, logStreamNames] = iDescribeJobs(schedulerIDs)
+
+% Call the AWS CLI
+[exitCode, out] = runAwsCommand('batch describe-jobs --jobs %s', strjoin(schedulerIDs));
+if exitCode ~= 0
+    error('parallelexamples:GenericAWSBatch:GetJobInfoFailed', ...
+        'Failed to get AWS Batch job information.\n%s', out);
+end
+jobInfo = jsondecode(out);
+jobInfos = jobInfo.jobs;
+
+% jobInfos may be a struct array, cell array of structs or empty. Ensure we
+% have a row cell array of structs.
+if isempty(jobInfos)
+    jobInfos = cell(0, 1);
+elseif ~iscell(jobInfos)
+    jobInfos = num2cell(jobInfos);
+end
+
+% Extract properties of interest
+outputSchedulerIDs = cellfun(@(j) j.jobId, jobInfos, 'UniformOutput', false);
+statuses = cellfun(@(j) j.status, jobInfos, 'UniformOutput', false);
+containers = cellfun(@(j) j.container, jobInfos, 'UniformOutput', false);
+logStreamNames = cellfun(@(container) container.logStreamName, containers, ...
+    'UniformOutput', false, ...
+    'ErrorHandler', @(varargin) '');
 end
