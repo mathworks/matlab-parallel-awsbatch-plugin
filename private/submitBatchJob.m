@@ -14,7 +14,7 @@ function schedulerID = submitBatchJob(arraySize, jobName, jobQueue, jobDefinitio
 %   and how the command passed to the container that runs the AWS Batch job
 %   is used, see the AWS Batch documentation.
 
-%   Copyright 2019-2023 The MathWorks, Inc.
+%   Copyright 2019-2026 The MathWorks, Inc.
 
 narginchk(6, 6);
 validateattributes(arraySize, {'numeric'}, {'scalar', 'integer', '>', 0}, ...
@@ -36,7 +36,7 @@ containerOverrides = jsonencode(containerOverrideStruct);
 containerOverrides = iEscapeJSONQuotes(containerOverrides);
 
 % Construct the command to run
-cmd = sprintf(['aws batch submit-job --no-cli-pager --output json ' ...
+cmd = sprintf(['batch submit-job ' ...
     '--job-name %s --job-queue %s ' ...
     '--job-definition %s --container-overrides %s'], ...
     jobName, jobQueue, jobDefinition, containerOverrides);
@@ -45,7 +45,7 @@ if arraySize > 1
 end
 
 % Run the command
-[exitCode, out] = system(cmd);
+[exitCode, out] = runAwsCommand(cmd);
 if exitCode ~= 0
     error('parallelexamples:GenericAWSBatch:SubmitJobFailed', ...
         'Failed to submit job to AWS Batch with job name ''%s'', job queue ''%s'' and job definition ''%s''.\n%s', ...
@@ -59,7 +59,7 @@ if ~isfield(jsonOut, 'jobId')
         'Failed to parse the job identifier from the submission output: "%s"', ...
         out);
 end
-schedulerID = jsonOut.jobId;
+schedulerID = string(jsonOut.jobId);
 
 end
 

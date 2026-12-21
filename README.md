@@ -28,7 +28,7 @@ Before proceeding, ensure that the above required products are installed.
 To download a zip file of this repository, at the top of this repository page, select **Code > Download ZIP**.
 Alternatively, to clone this repository to your computer with git installed, run the following command on your operating system's command line:
 ```
-git clone https://github.com/mathworks/matlab-parallel-aws-batch-plugin
+git clone https://github.com/mathworks/matlab-parallel-awsbatch-plugin
 ```
 You can execute a system command from the MATLAB command line by adding a `!` before the command.
 
@@ -109,7 +109,7 @@ c = parallel.cluster.Generic( ...
     'NumWorkers', 20, ...
     'ClusterMatlabRoot', '/usr/local/matlab', ...
     'OperatingSystem', 'unix', ...
-    'HasSharedFileSystem', false, ...
+    'HasSharedFilesystem', false, ...
     'PluginScriptsLocation', 'C:\MatlabAwsBatchPlugin\shared');
 ```
 
@@ -206,4 +206,4 @@ The license is available in the [license.txt](license.txt) file in this reposito
 
 If you require assistance or have a request for additional features or capabilities, contact MathWorks Technical Support at [https://www.mathworks.com/support/contact_us.html](https://www.mathworks.com/support/contact_us.html).
 
-Copyright 2022-2023 The MathWorks, Inc.
+Copyright 2022-2026 The MathWorks, Inc.

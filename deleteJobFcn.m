@@ -4,7 +4,8 @@ function deleteJobFcn(cluster, job)
 % Set your cluster's PluginScriptsLocation to the parent folder of this
 % function to run it when you delete a job.
 
-% Copyright 2019-2022 The MathWorks, Inc.
-cancelJobFcn(cluster, job);
+% Copyright 2019-2023 The MathWorks, Inc.
+
+cancelJobOnCluster(cluster, job);
 
 end

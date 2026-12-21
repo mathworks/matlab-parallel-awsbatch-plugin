@@ -6,7 +6,7 @@ function independentSubmitFcn(cluster, job, environmentProperties)
 %
 % See also parallel.cluster.generic.independentDecodeFcn.
 
-% Copyright 2019-2023 The MathWorks, Inc.
+% Copyright 2019-2026 The MathWorks, Inc.
 
 % Store the current filename for the errors, warnings and dctSchedulerMessages
 currFilename = mfilename;
@@ -20,19 +20,19 @@ remoteJobStorageLocation = '/usr/local/JobStorageLocation';
 
 if ~isprop(cluster.AdditionalProperties, 'S3Bucket')
     error('parallelexamples:GenericAWSBatch:MissingAdditionalProperties', ...
-        'Required field %s is missing from AdditionalProperties.', 'S3Bucket');
+        'AdditionalProperties.%s must be set.', 'S3Bucket');
 end
 s3Bucket = cluster.AdditionalProperties.S3Bucket;
 
 if ~isprop(cluster.AdditionalProperties, 'JobQueue')
     error('parallelexamples:GenericAWSBatch:MissingAdditionalProperties', ...
-        'Required field %s is missing from AdditionalProperties.', 'JobQueue');
+        'AdditionalProperties.%s must be set.', 'JobQueue');
 end
 jobQueue = cluster.AdditionalProperties.JobQueue;
 
 if ~isprop(cluster.AdditionalProperties, 'IndependentJobDefinition')
     error('parallelexamples:GenericAWSBatch:MissingAdditionalProperties', ...
-        'Required field %s is missing from AdditionalProperties.', 'IndependentJobDefinition');
+        'AdditionalProperties.%s must be set.', 'IndependentJobDefinition');
 end
 jobDefinition = cluster.AdditionalProperties.IndependentJobDefinition;
 
@@ -162,17 +162,17 @@ try
         environmentVariables = [commonEnvironmentVariables; ...
             {'PARALLEL_SERVER_TASK_ID_OFFSET', num2str(firstTaskID)}];
         
-        if numTasksInThisJobArray == 1
-            jobName = sprintf('Job%dTask%d', job.ID, firstTaskID);
+        if isscalar(taskIDsInThisJobArray)
+            jobName = sprintf('MATLABR%sJob%dTask%d', version('-release'), job.ID, firstTaskID);
         else
-            jobName = sprintf('Job%dTasks%d-%d', job.ID, firstTaskID, lastTaskID);
+            jobName = sprintf('MATLABR%sJob%dTasks%d-%d', version('-release'), job.ID, firstTaskID, lastTaskID);
         end
         
         schedulerID = submitBatchJob( ...
             numTasksInThisJobArray, jobName, jobQueue, jobDefinition, ...
             wrapperPath, environmentVariables);
         
-        if numTasksInThisJobArray == 1
+        if isscalar(taskIDsInThisJobArray)
             schedulerIDs{ii} = schedulerID;
         else
             schedulerIDs{ii} = schedulerID + ":" + (0:(numTasksInThisJobArray - 1))';
